@@ -1,0 +1,8 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/stm32cube/Upgrade/Cmake_test/build/cmake_install.cmake",
+		"C:/stm32cube/Upgrade/Cmake_test/build/cmake/stm32cubemx/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
