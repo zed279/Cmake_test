@@ -18,3 +18,17 @@ compile_commands.json
 build/
 Debug/
 Release/
+
+# 二进制库和工具
+*.a
+*.exe
+*.dll
+
+# 自动生成的图片/字体数据（如果你不想提交）
+User/image*.h
+
+# CMake 生成文件
+CMakeCache.txt
+*.ninja*
+compile_commands.json
+cmake_install.cmake
