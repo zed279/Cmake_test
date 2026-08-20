@@ -18,17 +18,26 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "dma.h"
+#include "spi.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "key.h"
-
+#include "FreeRTOS.h"
+#include "task.h"
+#include "lcd_task.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-
+typedef struct
+{
+  GPIO_TypeDef* GPIOx;  /*!< GPIO Port */
+  uint16_t GPIO_Pin;    /*!< GPIO Pin */
+  uint32_t period;      /*!< Period in milliseconds */
+}LEDBlinkConfig;
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
@@ -44,7 +53,8 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+static LEDBlinkConfig led1Config = {.GPIOx = GPIOA, .GPIO_Pin = GPIO_PIN_6, .period = 500}; // LED1 ÿ 500ms ��ת
+static LEDBlinkConfig led2Config = {.GPIOx = GPIOA, .GPIO_Pin = GPIO_PIN_7, .period = 1000}; // LED2 ÿ 1000ms ��ת
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -55,7 +65,29 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+static void preLedTask(void *pvParameters) {
+    LEDBlinkConfig *config = (LEDBlinkConfig *)pvParameters;
 
+    for(;;)
+    {
+        HAL_GPIO_WritePin(config->GPIOx, config->GPIO_Pin, GPIO_PIN_SET);
+        vTaskDelay(pdMS_TO_TICKS(config->period / 2));
+        HAL_GPIO_WritePin(config->GPIOx, config->GPIO_Pin, GPIO_PIN_RESET);
+        vTaskDelay(pdMS_TO_TICKS(config->period / 2));
+
+    }
+}
+static void vLedTask(void *pvParameters) {
+    
+
+    for(;;)
+    {
+        LED1_ON();
+        vTaskDelay(pdMS_TO_TICKS(500));
+        LED1_OFF();
+        vTaskDelay(pdMS_TO_TICKS(500));
+    }
+}
 /* USER CODE END 0 */
 
 /**
@@ -87,8 +119,18 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_DMA_Init();
+  MX_SPI2_Init();
   /* USER CODE BEGIN 2 */
   BSP_Init();
+  lcd_task_Init();
+  
+  // xTaskCreate(preLedTask, "LED1 Task", 128, &led1Config, 1, NULL);
+  // xTaskCreate(preLedTask, "LED2 Task", 128, &led2Config, 1, NULL);
+  xTaskCreate(vLedTask, "LED1 Task", 128, NULL, 1, NULL);
+  xTaskCreate(vLcdTask, "LCD Task", 256, NULL, 2, NULL);
+
+  vTaskStartScheduler();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -98,9 +140,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    LED1_TOGGLE();
-    HAL_Delay(2000);
-    LED2_TOGGLE();
+ 
   }
   /* USER CODE END 3 */
 }
@@ -154,6 +194,28 @@ void SystemClock_Config(void)
 /* USER CODE BEGIN 4 */
 
 /* USER CODE END 4 */
+
+/**
+  * @brief  Period elapsed callback in non blocking mode
+  * @note   This function is called  when TIM6 interrupt took place, inside
+  * HAL_TIM_IRQHandler(). It makes a direct call to HAL_IncTick() to increment
+  * a global variable "uwTick" used as application time base.
+  * @param  htim : TIM handle
+  * @retval None
+  */
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+  /* USER CODE BEGIN Callback 0 */
+
+  /* USER CODE END Callback 0 */
+  if (htim->Instance == TIM6)
+  {
+    HAL_IncTick();
+  }
+  /* USER CODE BEGIN Callback 1 */
+
+  /* USER CODE END Callback 1 */
+}
 
 /**
   * @brief  This function is executed in case of error occurrence.
