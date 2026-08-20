@@ -1,6 +1,0 @@
-C:/stm32cube/Upgrade/Cmake_test/build/CMakeFiles/Cmake_test.dir
-C:/stm32cube/Upgrade/Cmake_test/build/CMakeFiles/edit_cache.dir
-C:/stm32cube/Upgrade/Cmake_test/build/CMakeFiles/rebuild_cache.dir
-C:/stm32cube/Upgrade/Cmake_test/build/cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir
-C:/stm32cube/Upgrade/Cmake_test/build/cmake/stm32cubemx/CMakeFiles/edit_cache.dir
-C:/stm32cube/Upgrade/Cmake_test/build/cmake/stm32cubemx/CMakeFiles/rebuild_cache.dir
